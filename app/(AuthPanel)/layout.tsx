@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import DuneArt from "@/app/components/DuneArt";
+
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="flex flex-1 items-center justify-center bg-page px-4 py-10">
@@ -6,7 +9,12 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <aside className="relative hidden min-h-140 w-[45%] flex-col justify-between overflow-hidden rounded-xl p-6 md:flex">
           <DuneArt />
 
-          <span className="relative text-2xl font-light tracking-[0.2em] text-light">BLOG</span>
+          <Link
+            href="/"
+            className="relative w-fit text-2xl font-light tracking-[0.2em] text-light transition hover:text-light/80"
+          >
+            BLOG
+          </Link>
 
           <div className="relative text-center">
             <p className="text-2xl leading-snug text-light">
@@ -23,6 +31,13 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </aside>
 
         <section className="flex flex-1 flex-col justify-center px-6 py-10 md:px-12">
+          <Link
+            href="/"
+            className="mb-8 inline-flex w-fit items-center gap-1.5 text-xs text-muted transition hover:text-light"
+          >
+            <ArrowLeft size={14} aria-hidden />
+            Back to the blog
+          </Link>
           {children}
         </section>
       </div>

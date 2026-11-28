@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 export default function TextInput({
   label,
   error,
+  hint,
   id,
   type = "text",
   className = "",
@@ -15,6 +16,7 @@ export default function TextInput({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
 
   const isPassword = type === "password";
   const [showPassword, setShowPassword] = useState(false);
@@ -30,7 +32,7 @@ export default function TextInput({
           id={inputId}
           type={isPassword && showPassword ? "text" : type}
           aria-invalid={!!error}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={error ? errorId : hint ? hintId : undefined}
           className={`w-full rounded-md border bg-field! px-4 py-3 text-sm text-light outline-none transition placeholder:text-light/60 ${
             isPassword ? "pr-11" : ""
           } ${
@@ -49,10 +51,16 @@ export default function TextInput({
           </button>
         )}
       </div>
-      {error && (
+      {error ? (
         <p id={errorId} className="absolute bottom-0 left-0 text-xs text-danger">
           {error}
         </p>
+      ) : (
+        hint && (
+          <p id={hintId} className="absolute bottom-0 left-0 text-xs text-muted">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );
