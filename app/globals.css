@@ -1,8 +1,21 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
+/* Palette (sampled from the reference design). Plain variables, so non-Tailwind code
+   (like the toast styles) can use them too. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #686279;
+  --foreground: #fbfafb;
+  --light: #fbfafb; /* headings, input text */
+  --muted: #86819e; /* secondary text, placeholders, focus border */
+  --page: #686279; /* page background */
+  --primary: #6d54b5; /* buttons, accents */
+  --field: #41394f; /* input background */
+  --field-border: #4d465e; /* input border */
+  --card: #2c2638; /* card background */
+  --ink: #1b1623; /* reading background of the blog pages */
+  --danger: #f87171;
+  --success: #4ade80;
 }
 
 @theme inline {
@@ -10,17 +23,74 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* article text, like most reading-focused blogs */
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+
+  --color-light: var(--light);
+  --color-muted: var(--muted);
+  --color-page: var(--page);
+  --color-primary: var(--primary);
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Keep the field colors when the browser autofills, instead of its default blue/yellow background */
+/* Chrome/Edge/Safari: the autofill background can't be overridden, so cover it with an inset shadow */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px --theme(--color-field) inset;
+  box-shadow: 0 0 0 1000px --theme(--color-field) inset;
+  -webkit-text-fill-color: --theme(--color-light);
+  caret-color: --theme(--color-light);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Firefox: tints autofilled inputs with a filter instead of a background */
+input:autofill {
+  filter: none;
+  box-shadow: 0 0 0 1000px --theme(--color-field) inset;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), sans-serif;
+}
+
+/* Article text on the dark card */
+.prose-blog {
+  --tw-prose-body: color-mix(in srgb, var(--light) 85%, transparent);
+  --tw-prose-headings: var(--light);
+  --tw-prose-lead: var(--light);
+  --tw-prose-links: #b9a8f0;
+  --tw-prose-bold: var(--light);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-hr: var(--field-border);
+  --tw-prose-quotes: var(--light);
+  --tw-prose-quote-borders: var(--primary);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--light);
+  --tw-prose-pre-code: var(--light);
+  --tw-prose-pre-bg: #1f1a29;
+  --tw-prose-th-borders: var(--field-border);
+  --tw-prose-td-borders: var(--field-border);
+}
+
+.prose-blog :where(code):not(:where(pre *)) {
+  background: var(--field);
+  border-radius: 0.3rem;
+  padding: 0.15rem 0.35rem;
+  font-weight: 400;
+}
+
+.prose-blog :where(code):not(:where(pre *))::before,
+.prose-blog :where(code):not(:where(pre *))::after {
+  content: none;
 }
