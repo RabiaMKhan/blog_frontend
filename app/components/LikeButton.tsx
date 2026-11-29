@@ -77,16 +77,13 @@ export default function LikeButton({
       disabled={status === "loading" || toggle.isPending}
       aria-pressed={liked}
       aria-label={liked ? "Unlike this post" : "Like this post"}
-      className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition disabled:cursor-default ${
-        liked
-          ? "border-[#e0628a]/50 bg-[#e0628a]/15 text-[#ff8fb3]"
-          : "border-field-border text-light/90 hover:border-light/40 hover:bg-light/5"
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition disabled:cursor-default ${
+        liked ? "text-[#ff8fb3] hover:bg-[#e0628a]/10" : "text-light/70 hover:bg-light/5 hover:text-light"
       }`}
     >
-      <Heart size={16} aria-hidden className={liked ? "fill-current" : ""} />
-      <span>
-        {likesCount} {likesCount === 1 ? "like" : "likes"}
-      </span>
+      <Heart size={17} aria-hidden className={`transition ${liked ? "scale-110 fill-current" : ""}`} />
+      <span>{likesCount}</span>
+      <span className="sr-only">{likesCount === 1 ? "like" : "likes"}</span>
     </button>
   );
 }

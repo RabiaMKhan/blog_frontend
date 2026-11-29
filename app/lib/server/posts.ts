@@ -4,8 +4,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Post, PostListResponse } from "@/app/utils/types";
 import { postCacheTags } from "./cache-tags";
 
+// The server needs a full URL. NEXT_PUBLIC_API_URL may be the relative "/api/v1" proxy path,
+// which only works in the browser, so use it only when it's absolute.
+const publicUrl = process.env.NEXT_PUBLIC_API_URL;
 const SERVER_API_URL =
-  process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8020/api/v1";
+  process.env.API_URL ??
+  (process.env.BACKEND_URL ? `${process.env.BACKEND_URL.replace(/\/+$/, "")}/api/v1` : undefined) ??
+  (publicUrl?.startsWith("http") ? publicUrl : undefined) ??
+  "http://localhost:8020/api/v1";
 
 export interface FeedQuery {
   page: number;

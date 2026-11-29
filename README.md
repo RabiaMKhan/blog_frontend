@@ -35,8 +35,9 @@ Open http://localhost:3000 (or the port you pass with `npm run dev -- --port 302
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | blog_backend API base URL, e.g. `http://localhost:8020/api/v1` |
-| `API_URL` | Optional. URL the Next server uses for its own reads, if different |
+| `BACKEND_URL` | blog_backend origin, e.g. `https://blog-api.onrender.com`. Next forwards `/api/v1/*` to it, so the login cookie stays first-party (needed when the API is on another domain) |
+| `NEXT_PUBLIC_API_URL` | API base URL for the browser: `/api/v1` with `BACKEND_URL`, or a full URL to call the API directly |
+| `API_URL` | Optional. Full API URL for the Next server's own reads (defaults to `BACKEND_URL` + `/api/v1`) |
 
 Without SMTP settings, the backend prints verification and reset codes in its console.
 

@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { FileQuestion, X } from "lucide-react";
+import FeedSidebar, { TopicChips } from "@/app/components/FeedSidebar";
 import HeroArt from "@/app/components/HeroArt";
 import Pagination from "@/app/components/Pagination";
 import PostCard from "@/app/components/PostCard";
+import PostListItem from "@/app/components/PostListItem";
 import SearchBar, { SearchBarFallback } from "@/app/components/SearchBar";
 import { buttonClass } from "@/app/components/Button";
 import { getFeed, parseFeedQuery, type FeedQuery } from "@/app/lib/server/posts";
@@ -12,15 +14,15 @@ import { fullName } from "@/app/utils/format";
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <>
-      <section className="relative mb-10 overflow-hidden rounded-2xl bg-card shadow-2xl shadow-black/30">
+      <section className="relative mb-12 overflow-hidden rounded-2xl shadow-2xl shadow-black/40">
         <HeroArt />
         <div className="relative flex flex-col items-center px-6 py-14 text-center sm:py-20">
-          <h1 className="text-3xl font-light leading-tight text-light sm:text-5xl">
+          <h1 className="text-4xl font-light leading-tight tracking-tight text-light sm:text-6xl">
             Sharing Stories,
             <br />
             Inspiring Minds
           </h1>
-          <p className="mt-4 max-w-md text-sm text-light/80 sm:text-base">
+          <p className="mt-4 max-w-md font-serif text-base text-light/85 sm:text-lg">
             Read what the community is writing, or share a story of your own.
           </p>
           <div className="mt-8 flex w-full justify-center">
@@ -57,83 +59,126 @@ async function Feed({ query }: { query: FeedQuery }) {
   const isFiltered = Boolean(query.tag || query.search || query.author);
   const authorName = query.author && posts[0]?.author ? fullName(posts[0].author) : "this author";
 
+  // the newest story gets the big slot on the first, unfiltered page
+  const showFeatured = !isFiltered && pagination.page === 1 && posts.length > 0;
+  const [featured, ...rest] = posts;
+  const listed = showFeatured ? rest : posts;
+
   const filters = [
-    query.tag && { label: `#${query.tag}`, clear: feedHref(query, { tag: undefined, page: 1 }) },
+    query.tag && { label: query.tag, clear: feedHref(query, { tag: undefined, page: 1 }) },
     query.search && { label: `"${query.search}"`, clear: feedHref(query, { search: undefined, page: 1 }) },
     query.author && { label: `By ${authorName}`, clear: feedHref(query, { author: undefined, page: 1 }) },
   ].filter(Boolean) as { label: string; clear: string }[];
 
-  return (
-    <section aria-labelledby="feed-title">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="feed-title" className="text-xl font-medium text-light">
-          {isFiltered ? `${pagination.total} ${pagination.total === 1 ? "post" : "posts"} found` : "Latest posts"}
-        </h2>
-        {filters.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {filters.map((filter) => (
-              <Link
-                key={filter.label}
-                href={filter.clear}
-                aria-label={`Remove filter ${filter.label}`}
-                className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs text-light transition hover:bg-field"
-              >
-                {filter.label} <X size={12} aria-hidden />
-              </Link>
-            ))}
-            <Link href="/" className="text-xs text-light/70 underline underline-offset-2 hover:text-light">
-              Clear all
-            </Link>
-          </div>
-        )}
-      </div>
+  const heading = query.author
+    ? `Stories by ${authorName}`
+    : query.tag
+      ? `Stories about ${query.tag}`
+      : query.search
+        ? `Results for "${query.search}"`
+        : "Latest stories";
 
-      {posts.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl bg-card px-6 py-16 text-center">
-          <FileQuestion size={36} className="text-muted" aria-hidden />
-          <h3 className="mt-4 text-lg font-medium text-light">
-            {isFiltered ? "No posts match these filters" : "No posts yet"}
-          </h3>
-          <p className="mt-2 max-w-sm text-sm text-muted">
-            {isFiltered
-              ? "Try a different search or remove a filter."
-              : "Be the first to share a story with the community."}
-          </p>
-          <Link href={isFiltered ? "/" : "/write"} className={buttonClass("primary", "md", "mt-6")}>
-            {isFiltered ? "See all posts" : "Write the first post"}
-          </Link>
-        </div>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post, index) => (
-            <PostCard
-              key={post._id}
-              post={post}
-              featured={index === 0 && pagination.page === 1 && !isFiltered}
-            />
-          ))}
-        </div>
+  return (
+    <>
+      {showFeatured && (
+        <section aria-label="Featured story" className="mb-12 border-b border-light/10 pb-12">
+          <PostCard post={featured} featured />
+        </section>
       )}
 
-      <Pagination pagination={pagination} hrefFor={(page) => feedHref(query, { page })} />
-    </section>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
+        <section aria-labelledby="feed-title" className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light/10 pb-4">
+            <h2 id="feed-title" className="text-lg font-semibold text-light">
+              {heading}
+              {isFiltered && (
+                <span className="ml-2 text-sm font-normal text-light/50">
+                  {pagination.total} {pagination.total === 1 ? "story" : "stories"}
+                </span>
+              )}
+            </h2>
+            {filters.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {filters.map((filter) => (
+                  <Link
+                    key={filter.label}
+                    href={filter.clear}
+                    aria-label={`Remove filter ${filter.label}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs text-light transition hover:bg-field"
+                  >
+                    {filter.label} <X size={12} aria-hidden />
+                  </Link>
+                ))}
+                {filters.length > 1 && (
+                  <Link href="/" className="text-xs text-light/60 underline underline-offset-2 hover:text-light">
+                    Clear all
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* topics move above the list on small screens, where the sidebar is hidden */}
+          <div className="mt-6 lg:hidden">
+            <TopicChips posts={posts} activeTag={query.tag} />
+          </div>
+
+          {posts.length === 0 ? (
+            <div className="flex flex-col items-center px-6 py-16 text-center">
+              <FileQuestion size={36} className="text-light/40" aria-hidden />
+              <h3 className="mt-4 text-lg font-medium text-light">
+                {isFiltered ? "No stories match" : "No stories yet"}
+              </h3>
+              <p className="mt-2 max-w-sm font-serif text-light/60">
+                {isFiltered
+                  ? "Try a different search or remove a filter."
+                  : "Be the first to share a story with the community."}
+              </p>
+              <Link href={isFiltered ? "/" : "/write"} className={buttonClass("primary", "md", "mt-6")}>
+                {isFiltered ? "See all stories" : "Write the first story"}
+              </Link>
+            </div>
+          ) : listed.length === 0 ? (
+            <p className="py-10 font-serif text-light/50">That&apos;s the only story so far. More soon!</p>
+          ) : (
+            <div className="divide-y divide-light/10">
+              {listed.map((post) => (
+                <PostListItem key={post._id} post={post} />
+              ))}
+            </div>
+          )}
+
+          <Pagination pagination={pagination} hrefFor={(page) => feedHref(query, { page })} />
+        </section>
+
+        <aside className="hidden lg:block" aria-label="Sidebar">
+          <FeedSidebar posts={posts} activeTag={query.tag} />
+        </aside>
+      </div>
+    </>
   );
 }
 
 function FeedSkeleton() {
   return (
-    <div aria-label="Loading posts" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-xl bg-card">
-          <div className="aspect-video animate-pulse bg-field" />
-          <div className="space-y-3 p-5">
-            <div className="h-3 w-20 animate-pulse rounded bg-field" />
-            <div className="h-5 w-4/5 animate-pulse rounded bg-field" />
-            <div className="h-3 w-full animate-pulse rounded bg-field" />
-            <div className="h-3 w-2/3 animate-pulse rounded bg-field" />
+    <div aria-label="Loading stories" className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
+      <div className="divide-y divide-light/10">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="flex gap-6 py-8">
+            <div className="flex-1 space-y-3">
+              <div className="h-3 w-40 animate-pulse rounded bg-card" />
+              <div className="h-6 w-4/5 animate-pulse rounded bg-card" />
+              <div className="h-3 w-full animate-pulse rounded bg-card" />
+              <div className="h-3 w-2/3 animate-pulse rounded bg-card" />
+            </div>
+            <div className="h-20 w-20 animate-pulse rounded-md bg-card sm:h-28 sm:w-40" />
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
+      <div className="hidden space-y-3 lg:block">
+        <div className="h-4 w-32 animate-pulse rounded bg-card" />
+        <div className="h-24 animate-pulse rounded-xl bg-card" />
+      </div>
     </div>
   );
 }

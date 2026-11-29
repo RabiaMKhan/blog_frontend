@@ -59,16 +59,19 @@ export default function CommentsSection({ postId, slug, postAuthorId, initialCou
   const threads = comments.data?.pages.flatMap((page) => page.comments) ?? [];
 
   return (
-    <section aria-labelledby="comments-title" className="mt-8 rounded-2xl bg-card px-5 py-8 sm:px-10">
-      <h2 id="comments-title" className="flex items-center gap-2 text-xl font-medium text-light">
+    <section
+      aria-labelledby="comments-title"
+      className="mx-auto mt-14 w-full max-w-[42rem] scroll-mt-24 border-t border-light/10 pt-10"
+    >
+      <h2 id="comments-title" className="flex scroll-mt-24 items-center gap-2 text-xl font-semibold text-light">
         <MessageCircle size={20} aria-hidden />
-        {count} {count === 1 ? "comment" : "comments"}
+        Comments ({count})
       </h2>
 
       <div className="mt-6">
         {status === "loading" && <div className="h-24 animate-pulse rounded-md bg-field" />}
         {status === "guest" && (
-          <p className="rounded-md border border-field-border px-4 py-4 text-sm text-muted">
+          <p className="rounded-xl bg-card px-5 py-4 text-sm text-light/70">
             <Link
               href={`/login?next=${encodeURIComponent(`/posts/${slug}`)}`}
               className="text-light underline underline-offset-2 hover:text-muted"

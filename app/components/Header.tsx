@@ -26,7 +26,7 @@ export default function Header() {
   const { status, user, canWrite } = useAuth();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-field-border/60 bg-card/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-light/5 bg-ink/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Link
           href="/"

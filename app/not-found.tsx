@@ -5,7 +5,7 @@ import { buttonClass } from "@/app/components/Button";
 
 export default function NotFound() {
   return (
-    <>
+    <div className="flex flex-1 flex-col bg-ink">
       <Header />
       <main className="flex flex-1 items-center justify-center px-4 py-16">
         <div className="flex max-w-md flex-col items-center rounded-2xl bg-card px-8 py-12 text-center shadow-2xl shadow-black/30">
@@ -19,6 +19,6 @@ export default function NotFound() {
           </Link>
         </div>
       </main>
-    </>
+    </div>
   );
 }

@@ -23,9 +23,10 @@ const components: Components = {
   ),
 };
 
+// Serif body text at a comfortable reading size, sans-serif headings
 export default function Markdown({ children }: { children: string }) {
   return (
-    <div className="prose prose-blog max-w-none prose-headings:font-medium prose-a:underline-offset-2 prose-img:rounded-lg">
+    <div className="prose prose-lg prose-blog max-w-none font-serif leading-[1.8] prose-headings:font-sans prose-headings:font-bold prose-headings:tracking-tight prose-a:underline-offset-4 prose-blockquote:font-normal prose-img:rounded-lg prose-pre:font-mono">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {children}
       </ReactMarkdown>
